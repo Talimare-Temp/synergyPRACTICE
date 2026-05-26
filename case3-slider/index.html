@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Слайдер изображений | Кейс №3</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none; 
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2639 0%, #2a3b4c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .slider-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.2);
+            width: 100%;
+            max-width: 750px;
+            transition: all 0.3s;
+        }
+
+        .slider-container {
+            position: relative;
+            background: #00000033;
+            border-radius: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider-image {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease, opacity 0.3s;
+            background: #1e2a36;
+        }
+
+        .slider-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            background: #0f172a;
+            border: none;
+            font-size: 1.8rem;
+            font-weight: bold;
+            padding: 0.6rem 1.8rem;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #f0f0f0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            background: #3b4b6e;
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .slider-counter {
+            text-align: center;
+            margin: 1rem 0 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: #00000099;
+            display: inline-block;
+            width: auto;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            color: #f8fafc;
+            letter-spacing: 0.5px;
+        }
+
+        .counter-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        hr {
+            margin: 1rem 0 0.5rem;
+            border: none;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #facc15, transparent);
+        }
+
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+<div class="slider-card">
+    <div class="slider-container">
+        <img class="slider-image" id="sliderImg" src="" alt="Слайд изображения">
+    </div>
+
+    <div class="counter-wrapper">
+        <div class="slider-counter" id="slideCounter">Изображение 1 из 5</div>
+    </div>
+
+    <div class="slider-buttons">
+        <button class="btn" id="prevBtn">◀ НАЗАД</button>
+        <button class="btn" id="nextBtn">ВПЕРЁД ▶</button>
+    </div>
+    <hr />
+</div>
+
+<script>
+    (function() {
+        // МАССИВ ИЗОБРАЖЕНИЙ
+        const images = [
+            "https://picsum.photos/id/1015/800/450",   
+            "https://picsum.photos/id/104/800/450",   
+            "https://picsum.photos/id/169/800/450",   
+            "https://picsum.photos/id/155/800/450",    
+            "https://picsum.photos/id/96/800/450"      
+        ];
+        
+        
+        let currentIndex = 0;
+        const totalSlides = images.length;
+        
+        const imgElement = document.getElementById('sliderImg');
+        const counterElement = document.getElementById('slideCounter');
+        const prevButton = document.getElementById('prevBtn');
+        const nextButton = document.getElementById('nextBtn');
+        
+        function updateSlider() {
+            // Обновляем картинку
+            imgElement.src = images[currentIndex];
+            imgElement.alt = `Слайд ${currentIndex + 1}`;
+            
+            counterElement.textContent = `Изображение ${currentIndex + 1} из ${totalSlides}`;
+            
+            imgElement.style.opacity = '0.7';
+            setTimeout(() => {
+                imgElement.style.opacity = '1';
+            }, 50);
+        }
+        
+      
+        function nextSlide() {
+            if (currentIndex + 1 >= totalSlides) {
+                currentIndex = 0;   
+            } else {
+                currentIndex++;
+            }
+            updateSlider();
+        }
+        
+        // Зацикливание
+        function prevSlide() {
+            if (currentIndex - 1 < 0) {
+                currentIndex = totalSlides - 1; 
+            } else {
+                currentIndex--;
+            }
+            updateSlider();
+        }
+        
+        prevButton.addEventListener('click', prevSlide);
+        nextButton.addEventListener('click', nextSlide);
+        
+        // Навигация стрелками. Откл. прокрутки
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                prevSlide();
+                e.preventDefault();   
+            } else if (e.key === 'ArrowRight') {
+                nextSlide();
+                e.preventDefault();
+            }
+        });
+        
+        updateSlider();
+        // На будущее чтобы было
+        console.log(`Всего изображений: ${totalSlides}`);
+    })();
+</script>
+</body>
+</html>
