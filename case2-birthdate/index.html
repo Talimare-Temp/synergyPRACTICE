@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кейс №2: Дата рождения звёздочками</title>
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e2f;
+            color: #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: #2d2d44;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 { font-size: 1.8rem; margin-top: 0; text-align: center; }
+        .input-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        .input-group input {
+            padding: 10px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: #3a3a55;
+            color: #fff;
+            text-align: center;
+            width: 100px;
+        }
+        button {
+            background: #7c4dff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            font-weight: bold;
+        }
+        button:hover { background: #5e3ac0; transform: scale(1.02); }
+        .result {
+            background: #000000aa;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 25px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .stars-date {
+            font-family: monospace;
+            background: #111;
+            padding: 20px;
+            border-radius: 15px;
+            overflow-x: auto;
+            white-space: pre;
+            margin: 15px 0;
+            line-height: 1.2;
+        }
+        hr { border-color: #7c4dff; margin: 20px 0; }
+        .info { font-size: 0.9rem; color: #ccc; text-align: center; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>* Дата рождения *</h1>
+    <div class="input-group">
+        <input type="number" id="day" placeholder="День" min="1" max="31">
+        <input type="number" id="month" placeholder="Месяц" min="1" max="12">
+        <input type="number" id="year" placeholder="Год" min="1900" max="2026">
+    </div>
+    <button id="submitBtn">Показать результат</button>
+    <div id="output" class="result">
+        <!-- РЕЗУЛЬТАТ -->
+    </div>
+    <div class="info">Программа определяет день недели, високосность, возраст и рисует дату звёздочками *</div>
+</div>
+
+<script>
+    const weekdays = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+
+    function isLeapYear(year) {
+        return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+    }
+
+    function getWeekday(day, month, year) {
+        const date = new Date(year, month - 1, day);
+        if (isNaN(date.getTime())) return null;
+        return weekdays[date.getDay()];
+    }
+
+    function getAge(birthDay, birthMonth, birthYear) {
+        const today = new Date();
+        let age = today.getFullYear() - birthYear;
+        const m = today.getMonth() + 1;
+        const d = today.getDate();
+        if (m < birthMonth || (m === birthMonth && d < birthDay)) {
+            age--;
+        }
+        return age;
+    }
+
+    const digitPatterns = {
+        '0': [
+            "***",
+            "* *",
+            "* *",
+            "* *",
+            "***"
+        ],
+        '1': [
+            "  *",
+            "  *",
+            "  *",
+            "  *",
+            "  *"
+        ],
+        '2': [
+            "***",
+            "  *",
+            "***",
+            "*  ",
+            "***"
+        ],
+        '3': [
+            "***",
+            "  *",
+            "***",
+            "  *",
+            "***"
+        ],
+        '4': [
+            "* *",
+            "* *",
+            "***",
+            "  *",
+            "  *"
+        ],
+        '5': [
+            "***",
+            "*  ",
+            "***",
+            "  *",
+            "***"
+        ],
+        '6': [
+            "***",
+            "*  ",
+            "***",
+            "* *",
+            "***"
+        ],
+        '7': [
+            "***",
+            "  *",
+            "  *",
+            "  *",
+            "  *"
+        ],
+        '8': [
+            "***",
+            "* *",
+            "***",
+            "* *",
+            "***"
+        ],
+        '9': [
+            "***",
+            "* *",
+            "***",
+            "  *",
+            "***"
+        ]
+    };
+
+    function renderStarsNumber(numStr) {
+        const digits = numStr.split('');
+        const lines = ['', '', '', '', ''];  
+        
+        for (let d of digits) {
+            const pattern = digitPatterns[d];
+            if (!pattern) continue;
+            for (let i = 0; i < 5; i++) {
+                lines[i] += pattern[i] + '  '; 
+            }
+        }
+        return lines.join('\n');
+    }
+
+    function formatDateStars(day, month, year) {
+        const dayStr = day.toString().padStart(2, '0');
+        const monthStr = month.toString().padStart(2, '0');
+        const yearStr = year.toString();
+        const fullDateStr = `${dayStr} ${monthStr} ${yearStr}`;
+        const group1 = renderStarsNumber(dayStr);
+        const group2 = renderStarsNumber(monthStr);
+        const group3 = renderStarsNumber(yearStr);
+        
+        const group1Lines = group1.split('\n');
+        const group2Lines = group2.split('\n');
+        const group3Lines = group3.split('\n');
+        
+        let result = '';
+        for (let i = 0; i < 5; i++) {
+            result += group1Lines[i] + '    ' + group2Lines[i] + '    ' + group3Lines[i] + '\n';
+        }
+        return result;
+    }
+
+    function processDate() {
+        const day = parseInt(document.getElementById('day').value);
+        const month = parseInt(document.getElementById('month').value);
+        const year = parseInt(document.getElementById('year').value);
+        const outputDiv = document.getElementById('output');
+        
+        if (isNaN(day) || isNaN(month) || isNaN(year)) {
+            outputDiv.innerHTML = '<span style="color:#ff9999;"> Введите все три числа (день, месяц, год).</span>';
+            return;
+        }
+        
+        const testDate = new Date(year, month-1, day);
+        if (testDate.getMonth() !== month-1 || testDate.getDate() !== day) {
+            outputDiv.innerHTML = '<span style="color:#ff9999;"> Некорректная дата! Проверьте день и месяц.</span>';
+            return;
+        }
+        
+        const weekday = getWeekday(day, month, year);
+        const leap = isLeapYear(year);
+        const age = getAge(day, month, year);
+        const stars = formatDateStars(day, month, year);
+        
+        let html = `<h3> Результат для ${day}.${month}.${year}</h3>`;
+        html += `<p><strong> День недели:</strong> ${weekday}</p>`;
+        html += `<p><strong> Год високосный:</strong> ${leap ? 'Да' : 'Нет'}</p>`;
+        html += `<p><strong> Возраст:</strong> ${age} ${ageDeclension(age)}</p>`;
+        html += `<hr><strong> Дата звёздочками (дд мм гггг):</strong><pre class="stars-date">${stars}</pre>`;        
+        outputDiv.innerHTML = html;
+        
+        console.log(`Дата: ${day}.${month}.${year}`);
+        console.log(`День недели: ${weekday}`);
+        console.log(`Високосный: ${leap}`);
+        console.log(`Возраст: ${age} лет`);
+        console.log('Звёздная дата:\n' + stars);
+    }
+    
+    function ageDeclension(age) {
+        if (age % 10 === 1 && age % 100 !== 11) return 'год';
+        if ([2,3,4].includes(age % 10) && ![12,13,14].includes(age % 100)) return 'года';
+        return 'лет';
+    }
+    
+    document.getElementById('submitBtn').addEventListener('click', processDate);
+    
+    window.addEventListener('load', () => {
+        const example = new Date();
+        const exDay = example.getDate();
+        const exMonth = example.getMonth() + 1;
+        const exYear = example.getFullYear() - 18;
+        document.getElementById('day').value = exDay;
+        document.getElementById('month').value = exMonth;
+        document.getElementById('year').value = exYear;
+    });
+</script>
+</body>
+</html>
